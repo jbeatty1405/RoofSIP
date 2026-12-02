@@ -358,3 +358,24 @@ export function checkHit(data: HitData, p: Point): HitResult {
   if (windMph >= WIND_TEXT_MPH) return result(true, `NOAA wind analysis shows ${Math.round(windMph)} mph gusts at the home`)
   return result(false, `no confirmed hit at the home (radar hail ${hailIn.toFixed(2)}", wind ${Math.round(Math.max(windMph, reportWind))} mph)`)
 }
+
+// ---------------------------------------------------------------- safety brake
+// Last line of defence against the next mistake we haven't thought of. Real hail
+// and wind hit a few miles; a run that "hits" a big share of the whole customer
+// base at once is far more likely a bug or bad data than a real storm (12/01:
+// one warning flagged 86 of 114 homeowners). Such a run sends NOTHING (no leads,
+// no texts) and pages Justin. He releases it by setting app_flags
+// storm_brake_release enabled=true (honoured for 12h from updated_at).
+export const BRAKE_MIN_HOMEOWNERS = 15
+export const BRAKE_SHARE = 0.25
+export const BRAKE_RELEASE_MS = 12 * 3600 * 1000
+
+export function brakeTrips(hitHomeowners: number, totalHomeowners: number): boolean {
+  if (hitHomeowners < BRAKE_MIN_HOMEOWNERS || totalHomeowners <= 0) return false
+  return hitHomeowners / totalHomeowners >= BRAKE_SHARE
+}
+
+export function brakeReleased(flag: { enabled?: boolean | null; updated_at?: string | null } | null, now = Date.now()): boolean {
+  if (!flag?.enabled || !flag.updated_at) return false
+  return now - Date.parse(flag.updated_at) < BRAKE_RELEASE_MS
+}

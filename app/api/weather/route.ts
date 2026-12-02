@@ -6,7 +6,8 @@ import { isQuietHoursForZip } from '@/app/_lib/schedule'
 import { rooferTimezone, timezoneFromZips, zipTimezone, zipState, localDateKey } from '@/app/_lib/timezone'
 import { getMarketById, getNextAvailableSlot, formatSlot, getRooferSchedule } from '@/app/_lib/markets'
 import { notifyRoofer } from '@/app/_lib/notify'
-import { loadHitData, checkHit, radarHailInches, HAIL_TEXT_INCHES } from '@/app/_lib/storm-hit'
+import { loadHitData, checkHit, radarHailInches, HAIL_TEXT_INCHES, brakeTrips, brakeReleased } from '@/app/_lib/storm-hit'
+import { notifyAdmin, claimOnce } from '@/app/_lib/admin'
 import { alreadyNotifiedIds } from '@/app/_lib/follow-ups'
 import { checkRateLimit } from '@/app/_lib/rate-limit'
 import { bumpSmsCount, PER_ACCOUNT_HARD_CEILING } from '@/app/_lib/sms-meter'
@@ -477,6 +478,33 @@ export async function POST(request: NextRequest) {
       }]
       hitReasonByZip[zip] = `radar shows ${hailIn.toFixed(2)}" hail at the home (no NWS warning)`
     }
+  }
+
+  // Safety brake (see brakeTrips): if this run would hit a big share of all
+  // homeowners at once, send nothing and page Justin instead.
+  const everyone = [
+    ...(monitorOnlyHomeowners ?? []), ...(activeHomeowners ?? []),
+    ...(unconfirmedHomeowners ?? []), ...(optedOutHomeowners ?? []),
+  ] as any[]
+  const hitCount = everyone.filter(h => (alertsByZip[h.zip_code] ?? []).length > 0).length
+  if (brakeTrips(hitCount, everyone.length)) {
+    const { data: release } = await supabase.from('app_flags').select('enabled, updated_at').eq('flag', 'storm_brake_release').maybeSingle()
+    if (!brakeReleased(release)) {
+      const hitZips = Object.entries(alertsByZip).filter(([, a]) => a.length > 0).map(([z]) => z)
+      const summary = `${hitCount} of ${everyone.length} homeowners (${Math.round((100 * hitCount) / everyone.length)}%) in ${hitZips.length} ZIPs`
+      console.error(`[weather] SAFETY BRAKE: run would hit ${summary}. Nothing sent. Reasons: ${hitZips.slice(0, 5).map(z => `${z}: ${hitReasonByZip[z]}`).join('; ')}`)
+      const day = localDateKey(new Date(), 'America/Phoenix')
+      if (await claimOnce(supabase, `storm_brake_paged:${day}`, summary)) {
+        await notifyAdmin(supabase, {
+          title: '🛑 Storm brake held a run',
+          message: `A storm run would have hit ${summary}, so nothing went out (no leads, no texts). Example: ${hitZips[0]}: ${hitReasonByZip[hitZips[0]]}. If it's a real storm, have Claude release the brake.`,
+        })
+      }
+      // A held run is a finished run: keep the heartbeat so the stalled-scan alarm stays quiet.
+      await supabase.from('rate_limit_events').insert({ action: 'cron_weather_done' })
+      return NextResponse.json({ held: true, reason: 'safety_brake', hit_homeowners: hitCount, total_homeowners: everyone.length, hit_zips: hitZips })
+    }
+    console.error(`[weather] safety brake would trip (${hitCount}/${everyone.length}) but storm_brake_release is on; proceeding`)
   }
 
   // Persist every confirmed hit (with why it counted). weather_events existed in

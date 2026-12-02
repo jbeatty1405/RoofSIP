@@ -78,3 +78,24 @@ describe('gridIndex (Lambert conformal, RTMA 2.5 km)', () => {
     expect(j).toBeCloseTo(514.90, 1)
   })
 })
+
+import { brakeTrips, brakeReleased } from '@/app/_lib/storm-hit'
+describe('safety brake', () => {
+  it('trips on the 2026-12-01 shape (86 of 114 homeowners)', () => {
+    expect(brakeTrips(86, 114)).toBe(true)
+  })
+  it('does not trip on a normal storm cell', () => {
+    expect(brakeTrips(12, 114)).toBe(false) // under the 15-homeowner floor
+    expect(brakeTrips(20, 114)).toBe(false) // 18%
+  })
+  it('does not trip for a tiny account base', () => {
+    expect(brakeTrips(3, 4)).toBe(false)
+  })
+  it('release only counts for 12 hours', () => {
+    const now = Date.parse('2026-12-02T12:00:00Z')
+    expect(brakeReleased({ enabled: true, updated_at: '2026-12-02T06:00:00Z' }, now)).toBe(true)
+    expect(brakeReleased({ enabled: true, updated_at: '2026-12-01T20:00:00Z' }, now)).toBe(false)
+    expect(brakeReleased({ enabled: false, updated_at: '2026-12-02T11:00:00Z' }, now)).toBe(false)
+    expect(brakeReleased(null, now)).toBe(false)
+  })
+})
