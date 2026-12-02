@@ -9,6 +9,7 @@ import { notifyRoofer } from '@/app/_lib/notify'
 import { loadHitData, checkHit, radarHailInches, HAIL_TEXT_INCHES, brakeTrips, brakeReleased } from '@/app/_lib/storm-hit'
 import { notifyAdmin, claimOnce } from '@/app/_lib/admin'
 import { alreadyNotifiedIds } from '@/app/_lib/follow-ups'
+import { stormLeadAlreadySent } from '@/app/_lib/storm-dedup'
 import { checkRateLimit } from '@/app/_lib/rate-limit'
 import { bumpSmsCount, PER_ACCOUNT_HARD_CEILING } from '@/app/_lib/sms-meter'
 import { NextRequest, NextResponse } from 'next/server'
@@ -75,7 +76,7 @@ async function notifiedTodaySet(
   for (const row of rows) {
     const tz = tzByHomeowner.get(row.homeowner_id)
     if (!tz) continue
-    if (localDateKey(new Date(row.created_at), tz) === localDateKey(now, tz)) {
+    if (stormLeadAlreadySent(new Date(row.created_at), now, tz)) {
       notified.add(row.homeowner_id)
     }
   }
