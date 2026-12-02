@@ -6,6 +6,7 @@ import { isQuietHoursForZip } from '@/app/_lib/schedule'
 import { rooferTimezone, timezoneFromZips, zipTimezone, zipState, localDateKey } from '@/app/_lib/timezone'
 import { getMarketById, getNextAvailableSlot, formatSlot, getRooferSchedule } from '@/app/_lib/markets'
 import { notifyRoofer } from '@/app/_lib/notify'
+import { loadHitData, checkHit, radarHailInches, HAIL_TEXT_INCHES } from '@/app/_lib/storm-hit'
 import { alreadyNotifiedIds } from '@/app/_lib/follow-ups'
 import { checkRateLimit } from '@/app/_lib/rate-limit'
 import { bumpSmsCount, PER_ACCOUNT_HARD_CEILING } from '@/app/_lib/sms-meter'
@@ -426,22 +427,67 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const alertsByZip: Record<string, WeatherAlert[]> = {}
+  const warnedByZip: Record<string, WeatherAlert[]> = {}
   for (const zip of allZips) {
     const point = geoCache[zip]
-    alertsByZip[zip] = point ? alertsAtPoint(scanned, point.lat, point.lon) : []
+    warnedByZip[zip] = point ? alertsAtPoint(scanned, point.lat, point.lon) : []
   }
 
-  // Persist every storm we detect. weather_events existed in the schema but
-  // nothing ever wrote to it, so there was no record of what actually hit —
-  // only the downstream notification text. Best-effort: never block sends.
+  // A warning is not a hit (see app/_lib/storm-hit.ts). Only ZIPs where the storm
+  // is CONFIRMED at the home keep their alerts; every lead and text below keys off
+  // alertsByZip, so an unconfirmed warning produces nothing. Radar hail >= 3/4"
+  // with no warning at all also counts (NWS only warns at 1").
+  const anyWarning = Object.values(warnedByZip).some(a => a.length > 0)
+  const hitData = await loadHitData(states, { wind: anyWarning })
+  if (hitData.errors.length) {
+    console.error(`[weather] hit-check sources unavailable (fails closed: no confirmed hits from them): ${hitData.errors.join('; ')}`)
+  }
+  const alertsByZip: Record<string, WeatherAlert[]> = {}
+  const hitReasonByZip: Record<string, string> = {}
+  let warnedNotHit = 0
+  for (const zip of allZips) {
+    const g = geoCache[zip]
+    alertsByZip[zip] = []
+    if (!g) continue
+    const point = { lat: Number(g.lat), lon: Number(g.lon) }
+    const warned = warnedByZip[zip]
+    if (warned.length) {
+      const hit = checkHit(hitData, point)
+      if (hit.hit) {
+        alertsByZip[zip] = warned
+        hitReasonByZip[zip] = hit.reason
+      } else {
+        warnedNotHit++
+        console.log(`[weather] ${zip}: inside "${warned[0].type}" but ${hit.reason}; no lead, no text`)
+      }
+      continue
+    }
+    const hailIn = radarHailInches(hitData, point)
+    if (hailIn >= HAIL_TEXT_INCHES) {
+      // One synthetic alert per ZIP per day, so the alert-id dedup texts once.
+      const day = localDateKey(new Date(), zipTimezone(zip).tz)
+      alertsByZip[zip] = [{
+        id: `mrms-hail:${zip}:${day}`,
+        type: 'Hail',
+        headline: `Radar-detected hail (about ${hailIn.toFixed(2)}") near ${zip}`,
+        description: `NOAA MRMS radar hail size estimate of ${hailIn.toFixed(2)} inches near ZIP ${zip}.`,
+        severity: '',
+        ends: null,
+        maxHailInches: hailIn,
+      }]
+      hitReasonByZip[zip] = `radar shows ${hailIn.toFixed(2)}" hail at the home (no NWS warning)`
+    }
+  }
+
+  // Persist every confirmed hit (with why it counted). weather_events existed in
+  // the schema but nothing ever wrote to it. Best-effort: never block sends.
   const detected = Object.entries(alertsByZip).filter(([, alerts]) => alerts.length > 0)
   if (detected.length) {
     const { error: eventErr } = await supabase.from('weather_events').insert(
       detected.map(([zip, alerts]) => ({
         zip_code: zip,
         event_type: alerts[0].type,
-        description: alerts[0].headline,
+        description: `${alerts[0].headline} | confirmed: ${hitReasonByZip[zip]}`,
       }))
     )
     if (eventErr) console.error('[weather] weather_events insert failed:', eventErr)
@@ -891,6 +937,8 @@ export async function POST(request: NextRequest) {
     zips_blind: blindZips.length,
     blind_zips: blindZips,
     storms_detected: detected.length,
+    warned_not_hit: warnedNotHit,
+    hit_check_errors: hitData.errors,
     queued_for_morning: queuedTonight,
     leads_instead_of_text: leadsInsteadOfText,
     sms_blocked: smsBlocked,
