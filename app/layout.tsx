@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import AttributionCapture from "./_components/AttributionCapture";
@@ -19,7 +19,7 @@ const SITE_DESC =
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://roofsip.vercel.app"),
-  title: "RoofSIP",
+  title: "RoofSIP | Storm texts that book your roof inspections",
   description: SITE_DESC,
   openGraph: {
     title: "Storm hits. RoofSIP texts. You get the job.",
@@ -33,6 +33,12 @@ export const metadata: Metadata = {
     title: "Storm hits. RoofSIP texts. You get the job.",
     description: SITE_DESC,
   },
+};
+
+// Browser bar / phone status area matches the dark site instead of flashing white
+export const viewport: Viewport = {
+  themeColor: "#09090b",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({

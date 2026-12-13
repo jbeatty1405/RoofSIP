@@ -22,7 +22,16 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Keep a visible focus ring for keyboard users. In the base layer so
+   components that draw their own ring (focus:outline-none + ring) still win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-sky-400, #38bdf8);
+    outline-offset: 2px;
+  }
 }
 
 @keyframes orb-drift {
@@ -53,4 +62,24 @@ body {
 .animate-fade-up { animation: fade-up 0.6s ease both; }
 .animate-fade-up-delay { animation: fade-up 0.6s 0.15s ease both; }
 .animate-fade-up-delay-2 { animation: fade-up 0.6s 0.3s ease both; }
+.animate-fade-up-delay-3 { animation: fade-up 0.6s 0.45s ease both; }
+.animate-orb-1, .animate-orb-2 { will-change: transform; }
+
+/* Eased fade: many stops instead of a straight 2-stop line, so no visible band */
+.fade-to-bg-up {
+  background: linear-gradient(to top,
+    #09090b 0%, rgba(9,9,11,0.738) 19%, rgba(9,9,11,0.541) 34%,
+    rgba(9,9,11,0.382) 47%, rgba(9,9,11,0.278) 56.5%, rgba(9,9,11,0.194) 65%,
+    rgba(9,9,11,0.126) 73%, rgba(9,9,11,0.075) 80.2%, rgba(9,9,11,0.042) 86.1%,
+    rgba(9,9,11,0.021) 91%, rgba(9,9,11,0.008) 95.2%, rgba(9,9,11,0.002) 98.2%,
+    rgba(9,9,11,0) 100%);
+}
 .animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+
+/* Motion off for people who ask the OS for less motion (keep last so it wins) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-orb-1, .animate-orb-2, .animate-pulse-ring,
+  .animate-fade-up, .animate-fade-up-delay, .animate-fade-up-delay-2, .animate-fade-up-delay-3 {
+    animation: none;
+  }
+}

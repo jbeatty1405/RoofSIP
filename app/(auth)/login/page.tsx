@@ -111,7 +111,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-svh flex">
       {/* Left branding panel — desktop only */}
       <div className="hidden md:flex w-1/2 bg-zinc-900 flex-col justify-between p-12">
         <Logo size="lg" />

@@ -224,7 +224,7 @@ function SubscribeContent() {
 
 export default function SubscribePage() {
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center p-6">
+    <div className="min-h-svh bg-zinc-950 flex flex-col items-center justify-center p-6">
       <div className="mb-10">
         <Logo size="lg" />
       </div>

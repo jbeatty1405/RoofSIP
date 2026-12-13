@@ -109,7 +109,7 @@ const PLAN_FEATURES = [
 
 export default function LandingPage() {
   return (
-    <div className="bg-zinc-950 text-zinc-200 min-h-screen overflow-x-hidden">
+    <div className="bg-zinc-950 text-zinc-200 min-h-svh overflow-x-clip">
       <RecoveryRedirect />
 
       {/* Nav */}
@@ -117,10 +117,10 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
           <Logo size="md" />
           <div className="flex items-center gap-5">
-            <Link href="/privacy" className="hidden sm:block text-sm text-zinc-500 hover:text-zinc-300 transition-colors">Privacy</Link>
-            <Link href="/terms" className="hidden sm:block text-sm text-zinc-500 hover:text-zinc-300 transition-colors">Terms</Link>
-            <Link href="/login" className="text-sm text-zinc-300 hover:text-white transition-colors">Sign in</Link>
-            <Link href="/signup" className="text-sm bg-sky-500 hover:bg-sky-400 text-white font-medium px-4 py-1.5 rounded-lg transition-colors">
+            <Link href="/privacy" className="hidden sm:block text-sm text-zinc-400 hover:text-zinc-200 transition-colors">Privacy</Link>
+            <Link href="/terms" className="hidden sm:block text-sm text-zinc-400 hover:text-zinc-200 transition-colors">Terms</Link>
+            <Link href="/login" className="whitespace-nowrap text-sm text-zinc-300 hover:text-white transition-colors">Sign in</Link>
+            <Link href="/signup" className="whitespace-nowrap text-sm bg-sky-500 hover:bg-sky-400 text-white font-medium px-4 py-1.5 rounded-lg transition-colors">
               Get started
             </Link>
           </div>
@@ -128,12 +128,12 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-5 pt-14 overflow-hidden">
+      <section className="relative min-h-svh flex flex-col items-center justify-center text-center px-5 pt-14 overflow-hidden">
         {/* Gradient orbs */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="animate-orb-1 absolute -top-32 left-1/4 w-[600px] h-[600px] rounded-full bg-sky-600/10 blur-3xl" />
-          <div className="animate-orb-2 absolute top-1/3 -right-32 w-[500px] h-[500px] rounded-full bg-indigo-600/8 blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-full h-40 bg-gradient-to-t from-zinc-950 to-transparent" />
+          <div className="animate-orb-2 absolute top-1/3 -right-32 w-[500px] h-[500px] rounded-full bg-sky-700/10 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-full h-40 fade-to-bg-up" />
         </div>
 
         {/* Grid pattern */}
@@ -162,22 +162,23 @@ export default function LandingPage() {
           <div className="animate-fade-up-delay-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/signup"
-              className="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-white font-semibold px-8 py-3.5 rounded-xl text-base transition-colors shadow-lg shadow-sky-500/20"
+              className="w-full sm:w-auto whitespace-nowrap bg-sky-500 hover:bg-sky-400 text-white font-semibold px-8 py-3.5 rounded-xl text-base transition-colors shadow-lg shadow-sky-500/20"
             >
               Start free — 60 days on us
             </Link>
             <Link
               href="/login"
-              className="w-full sm:w-auto border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white font-medium px-8 py-3.5 rounded-xl text-base transition-colors"
+              className="w-full sm:w-auto whitespace-nowrap border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white font-medium px-8 py-3.5 rounded-xl text-base transition-colors"
             >
               Sign in →
             </Link>
           </div>
-          <p className="text-zinc-600 text-sm mt-4">60 days free · No charge today · Cancel anytime</p>
+          <p className="text-zinc-400 text-sm mt-4">60 days free · No charge today · Cancel anytime</p>
         </div>
 
         {/* Mock SMS preview */}
-        <div className="relative z-10 mt-20 w-full max-w-sm mx-auto">
+        {/* Card + its glow fade in together as one group */}
+        <div className="animate-fade-up-delay-3 relative z-10 mt-20 w-full max-w-sm mx-auto">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-2xl shadow-black/60">
             {/* Header bar */}
             <div className="flex items-center gap-3 pb-3 border-b border-zinc-800 mb-3">
@@ -193,7 +194,7 @@ export default function LandingPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
                 </span>
-                <span className="text-zinc-600 text-xs">now</span>
+                <span className="text-zinc-500 text-xs">now</span>
               </div>
             </div>
             {/* SMS bubbles */}
@@ -203,7 +204,7 @@ export default function LandingPage() {
                   <p className="text-zinc-200 leading-snug">Hey Sarah, Hailey from Stonebridge Roofing here. We caught some weather near your home and want to make sure your roof came through okay. Mike's first available is Thursday at 9:00 AM — does that work for you?</p>
                 </div>
               </div>
-              <p className="text-zinc-600 text-xs text-left pl-1">10:43 AM</p>
+              <p className="text-zinc-500 text-xs text-left pl-1">10:43 AM</p>
               <div className="flex justify-end">
                 <div className="bg-sky-500 rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[80%]">
                   <p className="text-white leading-snug">Oh perfect, yeah that works — I did notice some stuff on the porch</p>
@@ -260,7 +261,7 @@ export default function LandingPage() {
                   {f.icon}
                 </div>
                 <h3 className="text-white font-semibold mb-1.5">{f.title}</h3>
-                <p className="text-zinc-500 text-sm leading-relaxed">{f.desc}</p>
+                <p className="text-zinc-400 text-sm leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -284,7 +285,7 @@ export default function LandingPage() {
                   <span className="text-5xl font-black text-white">$20</span>
                   <span className="text-zinc-500 mb-1.5">/month</span>
                 </div>
-                <p className="text-zinc-500 text-sm mt-1">250 SMS included · add-ons available</p>
+                <p className="text-zinc-400 text-sm mt-1">250 SMS included · add-ons available</p>
               </div>
               <ul className="space-y-3 mb-8">
                 {PLAN_FEATURES.map((f) => (
@@ -308,8 +309,8 @@ export default function LandingPage() {
       {/* SMS Disclosure */}
       <section className="py-10 px-5 border-t border-zinc-800/60 bg-zinc-900/40">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="text-zinc-500 text-xs leading-relaxed">
-            <span className="text-zinc-400 font-medium">SMS Disclosure:</span> RoofSIP sends text messages only to homeowners whose contact information and explicit TCPA consent have been entered by the contractor using this platform. Homeowners may opt out at any time by replying <strong className="text-zinc-300">STOP</strong>. Message and data rates may apply. For help, reply <strong className="text-zinc-300">HELP</strong> or contact{' '}
+          <p className="text-zinc-400 text-[13px] leading-relaxed">
+            <span className="text-zinc-300 font-medium">SMS Disclosure:</span> RoofSIP sends text messages only to homeowners whose contact information and explicit TCPA consent have been entered by the contractor using this platform. Homeowners may opt out at any time by replying <strong className="text-zinc-300">STOP</strong>. Message and data rates may apply. For help, reply <strong className="text-zinc-300">HELP</strong> or contact{' '}
             <a href="mailto:azroofsip@gmail.com" className="text-sky-500 hover:underline">azroofsip@gmail.com</a>.
           </p>
         </div>
@@ -319,17 +320,17 @@ export default function LandingPage() {
       <section className="py-24 px-5 border-t border-zinc-800/60">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Ready to turn storms into revenue?
+            The next storm won&apos;t wait for you.
           </h2>
-          <p className="text-zinc-400 mb-8">Start your free trial today. No charge for 60 days, cancel anytime.</p>
+          <p className="text-zinc-400 mb-8">Load your homeowners now so RoofSIP is ready to text them the day it hits. No charge for 60 days, cancel anytime.</p>
           <Link
             href="/signup"
-            className="inline-block bg-sky-500 hover:bg-sky-400 text-white font-semibold px-10 py-4 rounded-xl text-lg transition-colors shadow-xl shadow-sky-500/20"
+            className="inline-block whitespace-nowrap bg-sky-500 hover:bg-sky-400 text-white font-semibold px-10 py-4 rounded-xl text-lg transition-colors shadow-xl shadow-sky-500/20"
           >
             Get started free →
           </Link>
           <div className="mt-8 flex flex-col items-center gap-2.5">
-            <p className="text-zinc-500 text-sm">Already a member? Get the iOS app</p>
+            <p className="text-zinc-400 text-sm">Already a member? Get the iOS app</p>
             <a
               href="https://apps.apple.com/us/app/id6772607538"
               target="_blank"
@@ -350,12 +351,12 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-zinc-800/60 py-8 px-5">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-600">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-400">
           <Logo size="sm" />
-          <div className="flex items-center gap-6">
-            <Link href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-zinc-400 transition-colors">Terms of Service</Link>
-            <a href="mailto:azroofsip@gmail.com" className="hover:text-zinc-400 transition-colors">Contact</a>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <Link href="/privacy" className="hover:text-zinc-200 transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-zinc-200 transition-colors">Terms of Service</Link>
+            <a href="mailto:azroofsip@gmail.com" className="hover:text-zinc-200 transition-colors">Contact</a>
           </div>
           <p>© {new Date().getFullYear()} RoofSIP</p>
         </div>
