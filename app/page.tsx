@@ -128,7 +128,7 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero */}
-      <section className="relative min-h-svh flex flex-col items-center justify-center text-center px-5 pt-14 overflow-hidden">
+      <section className="relative min-h-svh flex flex-col items-center justify-center text-center px-5 pt-28 pb-8 overflow-hidden">
         {/* Gradient orbs */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="animate-orb-1 absolute -top-32 left-1/4 w-[600px] h-[600px] rounded-full bg-sky-600/10 blur-3xl" />
@@ -178,7 +178,7 @@ export default function LandingPage() {
 
         {/* Mock SMS preview */}
         {/* Card + its glow fade in together as one group */}
-        <div className="animate-fade-up-delay-3 relative z-10 mt-20 w-full max-w-sm mx-auto">
+        <div className="animate-fade-up-delay-3 relative z-10 mt-20 w-full max-w-sm mx-auto text-left">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-2xl shadow-black/60">
             {/* Header bar */}
             <div className="flex items-center gap-3 pb-3 border-b border-zinc-800 mb-3">
