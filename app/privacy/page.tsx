@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AD_TAGS_ON } from '@/app/_lib/adTags'
 
 export const metadata = {
   title: 'Privacy Policy — RoofSIP',
@@ -69,6 +70,15 @@ export default function PrivacyPage() {
               Stripe (payments), Supabase (database), and Vercel (hosting). Each provider
               is bound by their own privacy policy and data processing agreements.
             </p>
+            {AD_TAGS_ON ? (
+              <p className="mt-3">
+                Our website uses advertising tags from Google and Meta to measure how our ads
+                perform and to show our ads to people who visited our site. These tags use
+                cookies and similar technology to record visits and actions such as creating an
+                account. You can opt out of personalized ads in your Google and Meta ad settings.
+                These tags are not used in our phone app and never receive homeowner records.
+              </p>
+            ) : null}
           </section>
 
           <section>

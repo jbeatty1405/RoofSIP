@@ -50,6 +50,16 @@ export function captureAttribution(): void {
       signup_gclid: gclid,
     }
 
+    // Short per-channel ad links: ?src=yt-<channel> (YouTube test, Dec 2026).
+    const src = clean(params.get('src'))
+    if (src && !attribution.signup_source) {
+      attribution = {
+        ...attribution,
+        signup_source: src,
+        signup_medium: attribution.signup_medium ?? (src.startsWith('yt-') ? 'video' : 'link'),
+      }
+    }
+
     // A Google Ads click always carries gclid but not always utm tags.
     if (gclid && !attribution.signup_source) {
       attribution = { ...attribution, signup_source: 'google', signup_medium: 'cpc' }

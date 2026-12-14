@@ -6,6 +6,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Logo from '@/app/_components/Logo'
 import { getAttribution } from '@/app/_lib/attribution'
+import { trackAdEvent } from '@/app/_lib/adTags'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -42,6 +43,7 @@ export default function SignupPage() {
       setError(error.message)
       setLoading(false)
     } else {
+      trackAdEvent('signup')
       router.push('/subscribe')
     }
   }

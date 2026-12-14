@@ -6,6 +6,8 @@ import SignOutButton from '@/app/_components/SignOutButton'
 import MobileDrawer from '@/app/_components/MobileDrawer'
 import NavLink from '@/app/_components/NavLink'
 import BillingBanner from '@/app/_components/BillingBanner'
+import HousesLoadedBeacon from '@/app/_components/HousesLoadedBeacon'
+import { AD_TAGS_ON } from '@/app/_lib/adTags'
 
 const NAV = [
   {
@@ -53,7 +55,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('subscription_status, stripe_subscription_id, billing_state')
+    .select('subscription_status, stripe_subscription_id, billing_state, created_at')
     .eq('id', user.id)
     .single()
   if (profile?.subscription_status !== 'active') {
@@ -73,6 +75,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .eq('read', false)
 
   const unread = unreadCount ?? 0
+
+  // "Houses loaded" ad event: only for accounts made in the last 60 days (the
+  // ad test window), so existing customers never count as ad conversions.
+  // Skipped entirely while no ad tags are configured.
+  let housesLoaded = false
+  const recent = profile?.created_at && Date.now() - new Date(profile.created_at).getTime() < 60 * 864e5
+  if (AD_TAGS_ON && recent) {
+    const { count } = await supabase
+      .from('homeowners')
+      .select('id', { count: 'exact', head: true })
+      .eq('roofer_id', user.id)
+    housesLoaded = (count ?? 0) > 0
+  }
 
   return (
     <div className="min-h-screen bg-zinc-950 flex">
@@ -110,6 +125,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
         <main className="flex-1 p-4 md:p-8 overflow-auto">
           {profile?.billing_state === 'past_due' && <BillingBanner />}
+          <HousesLoadedBeacon userId={user.id} eligible={housesLoaded} />
           {children}
         </main>
       </div>
